@@ -6,8 +6,8 @@
      • API calls (AI, Search, Sync, Google) → Network Only (never cache)
    ============================================================ */
 
-const CACHE_NAME    = 'paper-trace-v2';
-const RUNTIME_CACHE = 'paper-trace-runtime-v2';
+const CACHE_NAME    = 'paper-trace-v3';
+const RUNTIME_CACHE = 'paper-trace-runtime-v3';
 
 /* Files that form the app shell — cached on install */
 const APP_SHELL = [

@@ -5,7 +5,7 @@ import readline from 'node:readline';
 
 const SOURCE_PATH = path.resolve('private/paper_tracker.html');
 const OUTPUT_PATH = path.resolve('vault.enc.json');
-const ITERATIONS = 600000;
+const ITERATIONS = 1000000;
 
 async function promptPassword(question) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -25,12 +25,12 @@ async function main() {
 
   let password = process.env.VAULT_PASS || '';
   if (!password) {
-    password = await promptPassword('Enter vault encryption password: ');
+    password = await promptPassword('Enter 4-digit lock PIN (or password >= 4 chars): ');
   }
   password = password.trim();
 
-  if (password.length < 12) {
-    console.error('Password must be at least 12 characters long.');
+  if (password.length < 4) {
+    console.error('Lock code must be at least 4 characters long (e.g. 2707).');
     process.exit(1);
   }
 

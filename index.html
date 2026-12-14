@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Paper Trace — Protected Vault</title>
+  <title>Paper Trace — Combination Vault</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0a0c10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,6 +16,7 @@
       --bg: #0a0c10;
       --card: #141822;
       --surface: #10131a;
+      --dial-bg: #0c0f15;
       --border: #232a38;
       --text: #e8ebf1;
       --muted: #7d879b;
@@ -27,12 +28,17 @@
       --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, rgba(79,209,255,0.08), transparent 45%), var(--bg);
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 15%, rgba(79,209,255,0.1), transparent 50%), var(--bg);
       color: var(--text);
       font-family: var(--sans);
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -40,75 +46,212 @@
     }
     .vault-card {
       width: 100%;
-      max-width: 410px;
-      background: var(--card);
+      max-width: 440px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent), var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      text-align: center;
     }
+    .vault-card.shake {
+      animation: lockShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes lockShake {
+      10%, 90% { transform: translateX(-4px); }
+      20%, 80% { transform: translateX(6px); }
+      30%, 50%, 70% { transform: translateX(-7px); }
+      40%, 60% { transform: translateX(7px); }
+    }
+
+    /* Animated Padlock SVG */
+    .padlock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .padlock-svg {
+      width: 78px;
+      height: 82px;
+      overflow: visible;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5));
+    }
+    .shackle {
+      transform-origin: 24px 36px;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.25s ease;
+    }
+    .padlock-wrap.unlocked .shackle {
+      transform: translateY(-12px) rotate(-18deg);
+      stroke: var(--green);
+    }
+    .padlock-wrap.error .shackle {
+      stroke: var(--danger);
+    }
+    .lock-led {
+      transition: fill 0.25s ease, filter 0.25s ease;
+    }
+    .padlock-wrap.unlocked .lock-led {
+      fill: var(--green);
+      filter: drop-shadow(0 0 8px var(--green));
+    }
+    .padlock-wrap.error .lock-led {
+      fill: var(--danger);
+      filter: drop-shadow(0 0 8px var(--danger));
+    }
+
     .vault-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--accent);
       background: var(--accent-dim);
-      border: 1px solid rgba(79,209,255,0.3);
-      padding: 5px 10px;
+      border: 1px solid rgba(79,209,255,0.28);
+      padding: 4px 11px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
     .sub {
       margin: 0 0 20px;
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 12.5px;
+      line-height: 1.5;
       color: var(--muted);
     }
-    .pw-wrap {
-      position: relative;
-      margin-bottom: 12px;
-    }
-    input[type="password"], input[type="text"] {
-      width: 100%;
+
+    /* 4-Digit Mechanical Dial Bank */
+    .dial-bank {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 12px 54px 12px 14px;
-      font-size: 15px;
-      font-family: var(--mono);
+      border-radius: 16px;
+      padding: 14px 12px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 4px 16px rgba(0,0,0,0.45);
     }
-    input:focus {
+    .dial-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
       outline: none;
-      border-color: var(--accent);
     }
-    .toggle-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
+    .step-btn {
+      width: 100%;
+      height: 30px;
+      background: rgba(255,255,255,0.03);
       border: 1px solid var(--border);
+      border-radius: 8px;
       color: var(--muted);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-family: var(--mono);
       font-size: 11px;
       cursor: pointer;
-    }
-    .remember-row {
       display: flex;
       align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+      user-select: none;
+    }
+    .step-btn:hover {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(79,209,255,0.45);
+    }
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .drum-window {
+      position: relative;
+      width: 100%;
+      height: 126px;
+      background: linear-gradient(180deg, #07090d 0%, #151b26 50%, #07090d 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .dial-col.focused .drum-window,
+    .drum-window:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,209,255,0.16);
+      outline: none;
+    }
+    .vault-card.unlocked .drum-window {
+      border-color: var(--green);
+      box-shadow: 0 0 14px rgba(94,234,212,0.2);
+    }
+    /* Center glass lens band */
+    .drum-lens {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 42px;
+      height: 42px;
+      border-top: 1px solid rgba(79,209,255,0.35);
+      border-bottom: 1px solid rgba(79,209,255,0.35);
+      background: rgba(79,209,255,0.06);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    /* Top/bottom cylindrical shading */
+    .drum-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg,
+        rgba(7,9,13,0.9) 0%,
+        rgba(7,9,13,0.35) 28%,
+        rgba(7,9,13,0) 45%,
+        rgba(7,9,13,0) 55%,
+        rgba(7,9,13,0.35) 72%,
+        rgba(7,9,13,0.9) 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+    .drum-strip {
+      position: relative;
+      z-index: 1;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drum-strip.no-anim {
+      transition: none !important;
+    }
+    .drum-digit {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .drum-digit.active {
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(79,209,255,0.35);
+    }
+
+    .remember-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 8px;
       font-size: 12px;
       color: var(--muted);
@@ -119,22 +262,26 @@
     .remember-row input {
       width: auto;
       margin: 0;
+      accent-color: var(--accent);
     }
     .unlock-btn {
       width: 100%;
       background: var(--accent);
       color: #071018;
       border: none;
-      border-radius: 10px;
-      padding: 12px 16px;
+      border-radius: 11px;
+      padding: 13px 16px;
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s, transform 0.12s, background 0.2s;
     }
-    .unlock-btn:hover { opacity: 0.9; }
+    .unlock-btn:hover:not(:disabled) { opacity: 0.92; }
+    .unlock-btn:active:not(:disabled) { transform: scale(0.985); }
     .unlock-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .unlock-btn.success { background: var(--green); }
+
     .status {
       margin-top: 12px;
       font-family: var(--mono);
@@ -145,51 +292,67 @@
     .status.err { color: var(--danger); }
     .status.ok { color: var(--green); }
     .status.info { color: var(--muted); }
-    .foot {
-      margin-top: 18px;
+
+    .hint-bar {
+      margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
       font-family: var(--mono);
       font-size: 10.5px;
       color: var(--muted);
-      text-align: center;
+      line-height: 1.5;
     }
+
     @media (max-width: 480px) {
       body { padding: 14px; }
-      .vault-card { padding: 22px 18px; border-radius: 14px; }
-      input[type="password"], input[type="text"] { font-size: 16px; }
-      .unlock-btn { min-height: 44px; }
+      .vault-card { padding: 22px 16px 20px; border-radius: 16px; }
+      .dial-bank { gap: 8px; padding: 12px 10px; }
+      .step-btn { height: 36px; font-size: 12px; }
+      .drum-digit { font-size: 24px; }
+      .unlock-btn { min-height: 46px; }
     }
   </style>
 </head>
 <body>
-  <div class="vault-card">
-    <div class="vault-badge">🔒 Encrypted Vault · AES-256-GCM</div>
-    <h1>Access Restricted</h1>
-    <p class="sub">All application code and files are client-side encrypted. Enter the vault password to decrypt and launch in memory.</p>
-    <form id="unlockForm">
-      <div class="pw-wrap">
-        <input id="pwInput" type="password" placeholder="Enter vault password..." autocomplete="current-password" required autofocus />
-        <button id="toggleBtn" class="toggle-btn" type="button">Show</button>
-      </div>
-      <label class="remember-row">
-        <input id="rememberBox" type="checkbox" />
-        Remember unlocked on this device
-      </label>
-      <button id="unlockBtn" class="unlock-btn" type="submit">🔓 Unlock Vault</button>
-      <div id="status" class="status info"></div>
-    </form>
-    <div class="foot">PBKDF2-SHA256 (600,000 iterations) · Zero plaintext stored</div>
+  <div id="vaultCard" class="vault-card">
+    <div id="padlockWrap" class="padlock-wrap">
+      <svg class="padlock-svg" viewBox="0 0 80 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path class="shackle" d="M24 37V24C24 15.1634 31.1634 8 40 8C48.8366 8 56 15.1634 56 24V37" stroke="#4fd1ff" stroke-width="6.5" stroke-linecap="round"/>
+        <rect x="14" y="35" width="52" height="42" rx="11" fill="#1b2230" stroke="#303b50" stroke-width="2"/>
+        <rect x="20" y="41" width="40" height="30" rx="7" fill="#10141e"/>
+        <circle class="lock-led" cx="40" cy="53" r="5" fill="#4fd1ff"/>
+        <path d="M38 57H42L43 65H37L38 57Z" fill="#7d879b"/>
+      </svg>
+    </div>
+
+    <div class="vault-badge">🔐 AES-256-GCM · Combination Lock</div>
+    <h1>Turn Dial to Unlock</h1>
+    <p class="sub">Turn the 4 number wheels using ▲▼, touch swipe, mouse scroll, or keyboard digits (0–9).</p>
+
+    <div id="dialBank" class="dial-bank" role="group" aria-label="4-digit combination lock"></div>
+
+    <label class="remember-row">
+      <input id="rememberBox" type="checkbox" />
+      Remember unlocked on this device
+    </label>
+
+    <button id="unlockBtn" class="unlock-btn" type="button">🔓 Open Lock</button>
+    <div id="status" class="status info"></div>
+
+    <div class="hint-bar">
+      PBKDF2-SHA256 (1,000,000 iterations) · Swipe, scroll, or type 4 digits + Enter
+    </div>
   </div>
 
   <script>
     (function () {
       const SESSION_KEY = 'pt-vault-session';
       const REMEMBER_KEY = 'pt-vault-remember';
+      const DIGIT_HEIGHT = 42;
 
-      const form = document.getElementById('unlockForm');
-      const pwInput = document.getElementById('pwInput');
-      const toggleBtn = document.getElementById('toggleBtn');
+      const vaultCard = document.getElementById('vaultCard');
+      const padlockWrap = document.getElementById('padlockWrap');
+      const dialBank = document.getElementById('dialBank');
       const rememberBox = document.getElementById('rememberBox');
       const unlockBtn = document.getElementById('unlockBtn');
       const statusEl = document.getElementById('status');
@@ -200,10 +363,203 @@
         });
       }
 
-      toggleBtn.addEventListener('click', () => {
-        const hidden = pwInput.type === 'password';
-        pwInput.type = hidden ? 'text' : 'password';
-        toggleBtn.textContent = hidden ? 'Hide' : 'Show';
+      // Subtle mechanical tumbler tick sound using Web Audio (safe no-op if blocked)
+      let audioCtx = null;
+      function playTick(freq = 540) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.04);
+        } catch (e) {}
+      }
+
+      // 4 dials with 3x repeated [0..9] strip (indices 0..29, resting in middle block 10..19)
+      const digits = [0, 0, 0, 0];
+      const dialEls = [];
+      let activeDial = 0;
+      let wrongAttempts = 0;
+      let lockedUntil = 0;
+      let busy = false;
+
+      function setStatus(msg, cls) {
+        statusEl.textContent = msg;
+        statusEl.className = 'status ' + (cls || 'info');
+      }
+
+      function focusDial(idx) {
+        activeDial = (idx + 4) % 4;
+        dialEls.forEach((d, i) => d.col.classList.toggle('focused', i === activeDial));
+      }
+
+      function renderStripPosition(idx, stripPos, animate = true) {
+        const d = dialEls[idx];
+        const y = -(stripPos - 1) * DIGIT_HEIGHT;
+        if (!animate) d.strip.classList.add('no-anim');
+        else d.strip.classList.remove('no-anim');
+        d.strip.style.transform = `translateY(${y}px)`;
+        d.digitNodes.forEach((el, nodeIdx) => {
+          el.classList.toggle('active', nodeIdx === stripPos);
+        });
+      }
+
+      function stepDial(idx, delta) {
+        if (busy) return;
+        focusDial(idx);
+        const current = digits[idx];
+        const next = (current + delta + 10) % 10;
+        digits[idx] = next;
+
+        const d = dialEls[idx];
+        clearTimeout(d.snapTimer);
+
+        // Roll seamlessly across boundary (9->0 rolls to 20 then snaps to 10; 0->9 rolls to 9 then snaps to 19)
+        const targetPos = 10 + current + delta;
+        renderStripPosition(idx, targetPos, true);
+        playTick(520 + next * 18);
+
+        d.snapTimer = setTimeout(() => {
+          renderStripPosition(idx, 10 + next, false);
+          void d.strip.offsetHeight;
+        }, 230);
+      }
+
+      function setDialDirect(idx, targetDigit) {
+        if (busy) return;
+        const next = ((targetDigit % 10) + 10) % 10;
+        const diff = next - digits[idx];
+        if (diff === 0) {
+          focusDial(idx);
+          return;
+        }
+        digits[idx] = next;
+        focusDial(idx);
+        renderStripPosition(idx, 10 + next, true);
+        playTick(520 + next * 18);
+      }
+
+      // Build 4 interactive drum wheels
+      for (let i = 0; i < 4; i++) {
+        const col = document.createElement('div');
+        col.className = 'dial-col' + (i === 0 ? ' focused' : '');
+        col.dataset.dial = String(i);
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'step-btn';
+        upBtn.setAttribute('aria-label', `Decrease dial ${i + 1}`);
+        upBtn.textContent = '▲';
+        upBtn.addEventListener('click', () => stepDial(i, -1));
+
+        const win = document.createElement('div');
+        win.className = 'drum-window';
+        win.tabIndex = 0;
+        win.setAttribute('role', 'spinbutton');
+        win.setAttribute('aria-label', `Digit ${i + 1}`);
+        win.setAttribute('aria-valuemin', '0');
+        win.setAttribute('aria-valuemax', '9');
+
+        const lens = document.createElement('div');
+        lens.className = 'drum-lens';
+        const shade = document.createElement('div');
+        shade.className = 'drum-shade';
+        const strip = document.createElement('div');
+        strip.className = 'drum-strip';
+
+        const digitNodes = [];
+        for (let rep = 0; rep < 3; rep++) {
+          for (let n = 0; n < 10; n++) {
+            const cell = document.createElement('div');
+            cell.className = 'drum-digit';
+            cell.textContent = String(n);
+            strip.appendChild(cell);
+            digitNodes.push(cell);
+          }
+        }
+
+        win.appendChild(lens);
+        win.appendChild(shade);
+        win.appendChild(strip);
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'step-btn';
+        downBtn.setAttribute('aria-label', `Increase dial ${i + 1}`);
+        downBtn.textContent = '▼';
+        downBtn.addEventListener('click', () => stepDial(i, 1));
+
+        // Mouse wheel support
+        let lastWheel = 0;
+        win.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const now = Date.now();
+          if (now - lastWheel < 75) return;
+          lastWheel = now;
+          stepDial(i, e.deltaY > 0 ? 1 : -1);
+        }, { passive: false });
+
+        // Touch / pointer vertical drag support
+        let dragY = null;
+        win.addEventListener('pointerdown', (e) => {
+          focusDial(i);
+          dragY = e.clientY;
+          try { win.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        win.addEventListener('pointermove', (e) => {
+          if (dragY === null) return;
+          const dy = e.clientY - dragY;
+          if (Math.abs(dy) >= 24) {
+            stepDial(i, dy < 0 ? 1 : -1);
+            dragY = e.clientY;
+          }
+        });
+        const endDrag = () => { dragY = null; };
+        win.addEventListener('pointerup', endDrag);
+        win.addEventListener('pointercancel', endDrag);
+        win.addEventListener('focus', () => focusDial(i));
+
+        col.appendChild(upBtn);
+        col.appendChild(win);
+        col.appendChild(downBtn);
+        dialBank.appendChild(col);
+
+        dialEls.push({ col, win, strip, digitNodes, snapTimer: null });
+        renderStripPosition(i, 10, false);
+      }
+
+      // Keyboard navigation & digit entry
+      document.addEventListener('keydown', (e) => {
+        if (busy) return;
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          setDialDirect(activeDial, Number(e.key));
+          if (activeDial < 3) focusDial(activeDial + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          stepDial(activeDial, -1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepDial(activeDial, 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+          e.preventDefault();
+          focusDial(activeDial - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          focusDial(activeDial + 1);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          attemptUnlock(digits.join(''), rememberBox.checked);
+        }
       });
 
       function b64ToBytes(b64) {
@@ -213,12 +569,7 @@
         return out;
       }
 
-      function setStatus(msg, cls) {
-        statusEl.textContent = msg;
-        statusEl.className = 'status ' + (cls || 'info');
-      }
-
-      async function decryptAndMount(password, persistRemember) {
+      async function decryptAndMount(pin, persistRemember, skipAnim = false) {
         if (!window.crypto || !window.crypto.subtle) {
           throw new Error('Web Crypto API requires HTTPS or localhost.');
         }
@@ -226,26 +577,25 @@
           throw new Error('Cannot fetch encrypted vault over file://. Open via HTTPS or a local HTTP server.');
         }
 
-        setStatus('Fetching encrypted vault...', 'info');
+        setStatus('Turning lock & verifying...', 'info');
         const res = await fetch('./vault.enc.json', { cache: 'no-cache' });
         if (!res.ok) throw new Error('Could not load encrypted vault (' + res.status + ').');
         const vault = await res.json();
 
-        setStatus('Deriving key & decrypting...', 'info');
         const salt = b64ToBytes(vault.salt);
         const iv = b64ToBytes(vault.iv);
         const ct = b64ToBytes(vault.ct);
 
         const baseKey = await crypto.subtle.importKey(
           'raw',
-          new TextEncoder().encode(password),
+          new TextEncoder().encode(pin),
           'PBKDF2',
           false,
           ['deriveKey']
         );
 
         const aesKey = await crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt: salt, iterations: vault.iter || 600000, hash: 'SHA-256' },
+          { name: 'PBKDF2', salt: salt, iterations: vault.iter || 1000000, hash: 'SHA-256' },
           baseKey,
           { name: 'AES-GCM', length: 256 },
           false,
@@ -256,54 +606,97 @@
         try {
           plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, aesKey, ct);
         } catch (e) {
-          throw new Error('Incorrect password. Access denied.');
+          throw new Error('Wrong combination. Try again.');
         }
 
         const html = new TextDecoder().decode(plainBuf);
 
         try {
-          sessionStorage.setItem(SESSION_KEY, password);
+          sessionStorage.setItem(SESSION_KEY, pin);
           if (persistRemember) {
-            localStorage.setItem(REMEMBER_KEY, password);
+            localStorage.setItem(REMEMBER_KEY, pin);
           } else {
             localStorage.removeItem(REMEMBER_KEY);
           }
         } catch (e) {}
 
-        setStatus('Unlocked! Launching...', 'ok');
+        padlockWrap.classList.remove('error');
+        padlockWrap.classList.add('unlocked');
+        vaultCard.classList.add('unlocked');
+        unlockBtn.classList.add('success');
+        unlockBtn.textContent = '✓ Lock Opened!';
+        setStatus('Unlocked! Opening Paper Trace...', 'ok');
+        playTick(880);
+
+        if (!skipAnim) {
+          await new Promise(r => setTimeout(r, 480));
+        }
+
         document.open();
         document.write(html);
         document.close();
       }
 
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const pw = pwInput.value.trim();
-        if (!pw) return;
-        unlockBtn.disabled = true;
-        try {
-          await decryptAndMount(pw, rememberBox.checked);
-        } catch (err) {
-          setStatus(err.message || 'Unlock failed.', 'err');
-          unlockBtn.disabled = false;
-          pwInput.select();
+      async function attemptUnlock(pin, persistRemember) {
+        if (busy) return;
+        const now = Date.now();
+        if (now < lockedUntil) {
+          const secs = Math.ceil((lockedUntil - now) / 1000);
+          setStatus(`Too many attempts. Wait ${secs}s...`, 'err');
+          return;
         }
+
+        busy = true;
+        unlockBtn.disabled = true;
+        padlockWrap.classList.remove('error');
+        vaultCard.classList.remove('shake');
+
+        try {
+          await decryptAndMount(pin, persistRemember, false);
+        } catch (err) {
+          wrongAttempts++;
+          padlockWrap.classList.add('error');
+          void vaultCard.offsetWidth;
+          vaultCard.classList.add('shake');
+          playTick(190);
+
+          if (wrongAttempts >= 5) {
+            lockedUntil = Date.now() + 15000;
+            setStatus('Wrong combination. Cooldown 15s.', 'err');
+          } else {
+            setStatus(err.message || 'Wrong combination.', 'err');
+          }
+          unlockBtn.disabled = false;
+          busy = false;
+        }
+      }
+
+      unlockBtn.addEventListener('click', () => {
+        attemptUnlock(digits.join(''), rememberBox.checked);
       });
 
       window.addEventListener('DOMContentLoaded', async () => {
         try {
           const saved = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(REMEMBER_KEY);
           if (saved) {
+            busy = true;
             unlockBtn.disabled = true;
-            await decryptAndMount(saved, !!localStorage.getItem(REMEMBER_KEY));
+            if (/^\d{4}$/.test(saved)) {
+              saved.split('').forEach((ch, idx) => {
+                digits[idx] = Number(ch);
+                renderStripPosition(idx, 10 + Number(ch), false);
+              });
+            }
+            await decryptAndMount(saved, !!localStorage.getItem(REMEMBER_KEY), true);
           }
         } catch (e) {
           try {
             sessionStorage.removeItem(SESSION_KEY);
             localStorage.removeItem(REMEMBER_KEY);
           } catch (_) {}
-          setStatus(e.message || 'Session expired. Enter password.', 'err');
+          setStatus('Session expired. Turn dial to unlock.', 'info');
           unlockBtn.disabled = false;
+          busy = false;
         }
       });
     })();
